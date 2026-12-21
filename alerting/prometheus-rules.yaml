@@ -48,3 +48,43 @@ spec:
               configured Alertmanager receiver. If you see this outside of
               a test run, something is emitting the synthetic metric
               unexpectedly.
+
+    - name: ok-observability.cert-manager.rules
+      rules:
+        - alert: CertManagerCertificateExpiringSoon
+          expr: max by (namespace, name) (certmanager_certificate_expiration_timestamp_seconds) - time() < 14 * 24 * 3600
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} expires in less than 14 days"
+            description: >
+              cert-manager has not renewed {{ $labels.namespace }}/{{ $labels.name }}.
+              Check the Certificate, its latest CertificateRequest and the Issuer.
+        - alert: CertManagerCertificateNotReady
+          expr: max by (namespace, name) (certmanager_certificate_ready_status{condition=~"False|Unknown"}) == 1
+          for: 15m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} is not Ready"
+            description: >
+              The Certificate has reported Ready=False or Unknown for 15 minutes; issuance or renewal is failing.
+        - alert: CertManagerRenewalOverdue
+          expr: time() - max by (namespace, name) (certmanager_certificate_renewal_timestamp_seconds) > 3600
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} missed its renewal time"
+            description: >
+              The scheduled renewal time passed more than one hour ago and no new certificate was issued.
+        - alert: CertManagerMetricsAbsent
+          expr: absent(up{job="cert-manager", namespace="cert-manager"} == 1)
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "cert-manager metrics are not being scraped"
+            description: >
+              No successful scrape of the cert-manager controller for 15 minutes; certificate expiry alerts are blind.
