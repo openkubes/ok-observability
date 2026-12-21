@@ -72,10 +72,13 @@ The `readOnlyRootFilesystem: false` override is left in place (harmless,
 just unproven) alongside the new mount-root chown while this is
 re-verified.
 
-**The referenced volume name and subPath are verified against the pinned
-kube-prometheus-stack version as of 2026-07-24 (live `kubectl` inspection),
-not guaranteed across version bumps** — see the comment in `values.yaml`
-for how to re-confirm.
+The above history used `subPath`. The wrapper now disables storage `subPath`
+for Prometheus and Alertmanager: on Talos it can resolve inside the kubelet
+container, and a kubelet restart orphaned that data on 2026-12-19. The
+Prometheus permissions init container mounts the same whole PVC as the main
+container. Existing PVC data under a former subdirectory is not moved by
+this setting. Plan preservation or migration before upgrading, and verify
+both the generated Pod mounts and application writes after the rollout.
 
 ## Usage
 
