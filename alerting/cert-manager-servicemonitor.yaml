@@ -1,0 +1,30 @@
+# Scrapes the cert-manager controller metrics that the
+# ok-observability.cert-manager.rules group in prometheus-rules.yaml reads.
+# Discovered cluster-wide because implementations/prometheus sets
+# serviceMonitorSelectorNilUsesHelmValues: false.
+#
+# Selects the controller Service of the upstream cert-manager chart
+# (port tcp-prometheus-servicemonitor, 9402) in namespace cert-manager.
+# jobLabel pins job="cert-manager" whatever the Service is named.
+# Do not also enable the chart's own prometheus.servicemonitor, or the
+# controller is scraped twice.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: cert-manager
+  namespace: cert-manager
+  labels:
+    release: ok-observability
+spec:
+  jobLabel: app.kubernetes.io/name
+  namespaceSelector:
+    matchNames: [cert-manager]
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cert-manager
+      app.kubernetes.io/component: controller
+  endpoints:
+    - port: tcp-prometheus-servicemonitor
+      path: /metrics
+      interval: 60s
+      honorLabels: false

@@ -52,12 +52,14 @@ spec:
     - name: ok-observability.cert-manager.rules
       rules:
         - alert: CertManagerCertificateExpiringSoon
-          expr: max by (namespace, name) (certmanager_certificate_expiration_timestamp_seconds) - time() < 14 * 24 * 3600
+          # Keep the threshold below every Certificate's renewBefore (the shortest
+          # in use is 10 days), so a healthy renewal cycle never reaches it.
+          expr: max by (namespace, name) (certmanager_certificate_expiration_timestamp_seconds) - time() < 7 * 24 * 3600
           for: 1h
           labels:
             severity: warning
           annotations:
-            summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} expires in less than 14 days"
+            summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} expires in less than 7 days"
             description: >
               cert-manager has not renewed {{ $labels.namespace }}/{{ $labels.name }}.
               Check the Certificate, its latest CertificateRequest and the Issuer.
@@ -80,11 +82,18 @@ spec:
             description: >
               The scheduled renewal time passed more than one hour ago and no new certificate was issued.
         - alert: CertManagerMetricsAbsent
-          expr: absent(up{job="cert-manager", namespace="cert-manager"} == 1)
+          # Scrape: alerting/cert-manager-servicemonitor.yaml (job="cert-manager").
+          # Only where kube-state-metrics sees the cert-manager controller
+          # Deployment, so clusters without cert-manager do not fire forever.
+          expr: |
+            absent(up{job="cert-manager", namespace="cert-manager"} == 1)
+              and on ()
+            count(kube_deployment_spec_replicas{namespace="cert-manager", deployment="cert-manager"}) > 0
           for: 15m
           labels:
             severity: warning
           annotations:
             summary: "cert-manager metrics are not being scraped"
             description: >
-              No successful scrape of the cert-manager controller for 15 minutes; certificate expiry alerts are blind.
+              cert-manager is installed but its controller has not been scraped successfully
+              for 15 minutes; certificate expiry alerts are blind.
