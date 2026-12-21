@@ -82,7 +82,8 @@ spec:
             description: >
               The scheduled renewal time passed more than one hour ago and no new certificate was issued.
         - alert: CertManagerMetricsAbsent
-          # Scrape: alerting/cert-manager-servicemonitor.yaml (job="cert-manager").
+          # Scrape: the cert-manager ServiceMonitor owned by openkubes
+          # (platform/networking/cert-manager/servicemonitor.yaml, job="cert-manager").
           # Only where kube-state-metrics sees the cert-manager controller
           # Deployment, so clusters without cert-manager do not fire forever.
           expr: |

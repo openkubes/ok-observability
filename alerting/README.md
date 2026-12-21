@@ -9,8 +9,9 @@ so that alert-receiver Provider Values don't get tangled with metrics values.
 | File | Purpose |
 |---|---|
 | `prometheus-rules.yaml` | `PrometheusRule` CRD manifest — platform-level alert rules. Picked up cluster-wide because `implementations/prometheus` sets `ruleSelectorNilUsesHelmValues: false`. |
-| `cert-manager-servicemonitor.yaml` | `ServiceMonitor` for the cert-manager controller (`job="cert-manager"`). Required by the `ok-observability.cert-manager.rules` group; without it those rules have no data. Apply it only where cert-manager runs in namespace `cert-manager`, and leave the cert-manager chart's own ServiceMonitor disabled. |
 | `alertmanager-values.yaml` | A values *fragment*, layered on top of `implementations/prometheus` at install time (`-f alerting/alertmanager-values.yaml`) — routing and receivers. |
+
+The `ok-observability.cert-manager.rules` group needs the cert-manager controller scraped as `job="cert-manager"`. That ServiceMonitor is owned by openkubes (`platform/networking/cert-manager/servicemonitor.yaml`); this repo does not ship a second one, so the target is not scraped twice.
 
 ## Provider Value: alert receiver
 
@@ -33,5 +34,4 @@ helm template implementations/prometheus \
   -f <cluster-provider-values.yaml>
 
 kubectl apply -f alerting/prometheus-rules.yaml
-kubectl apply -f alerting/cert-manager-servicemonitor.yaml   # clusters running cert-manager
 ```
