@@ -19,7 +19,7 @@
       "name": "ok-observability-prometheus",
       "version": "0.1.0",
       "path": "charts/ok-observability-prometheus-0.1.0.tgz",
-      "sha256": "241acee7834df7d2de6697f505b64a0ae5105fe2771bf3d34cfca66361fe94f0"
+      "sha256": "a2e8faa0987caa798cfb5fcdce99881b4739ffc0c612ede9ec918838021f52c6"
     }
   ],
   "offlineRender": {
@@ -29,6 +29,6 @@
     "helmVersion": "3.20.2",
     "helmImage": "alpine/helm@sha256:0dc15c3084f75cdf39823f63efbe7c21084d2dbffefce2637effc1b093485d81",
     "includeCRDs": true,
-    "sha256": "e155c3fc25b8b61a9a9efeb76b899a9b56e0afb6781189467f6b4153adeb7bb6"
+    "sha256": "4cb08d7fe8d45fa2c72dced5bc80b1d537efe826739ef8cca9018b4697692a4d"
   }
 }
