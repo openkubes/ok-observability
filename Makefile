@@ -6,7 +6,7 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-.PHONY: help deps verify verify-structure verify-links verify-secrets verify-charts verify-vendored-profile verify-vso-template conformance evidence
+.PHONY: help deps verify verify-structure verify-links verify-secrets verify-charts verify-vendored-profile verify-kube-state-metrics verify-vso-template conformance evidence
 
 # The profile is a TWO-level umbrella: profiles/ok-observability-standard depends
 # on the three implementations/* wrapper charts, and each of those depends on an
@@ -31,7 +31,7 @@ deps: ## Rebuild candidate dependencies at both umbrella levels (maintainer oper
 	helm dependency build $(PROFILE) >/dev/null || helm dependency update --skip-refresh $(PROFILE) >/dev/null; \
 	echo "DEPS: all levels built."
 
-verify: verify-structure verify-links verify-secrets verify-charts verify-vendored-profile verify-vso-template ## Run all fast deterministic repository checks
+verify: verify-structure verify-links verify-secrets verify-charts verify-vendored-profile verify-kube-state-metrics verify-vso-template ## Run all fast deterministic repository checks
 	@echo ""
 	@echo "VERIFY: all checks passed."
 
@@ -49,6 +49,9 @@ verify-charts: ## Structural chart check (NOT a substitute for helm lint/templat
 
 verify-vendored-profile: ## Verify exact vendored packages and offline default render
 	@python3 scripts/check_vendored_profile.py
+
+verify-kube-state-metrics: ## Default kube-state-metrics renders exclude Secrets
+	@python3 -B scripts/check_kube_state_metrics.py
 
 verify-vso-template: ## VSO template must stay equivalent to the proven ok-robotics example
 	@python3 scripts/check_vso_template.py

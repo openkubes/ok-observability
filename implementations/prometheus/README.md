@@ -29,6 +29,16 @@ Reference implementation of ADR-Platform-018 guarantees **#1 Metrics** and
 | resources | `prometheus.prometheusSpec.resources` / `alertmanager.alertmanagerSpec.resources` | dev-sized defaults |
 | alert receiver | `alerting/alertmanager-values.yaml` | placeholder receiver, must be overridden |
 
+### kube-state-metrics collectors
+
+By default, kube-state-metrics does not collect Secrets and its ClusterRole
+cannot list or watch them. All other collectors from the pinned subchart remain
+enabled. To opt in, set `kube-prometheus-stack.kube-state-metrics.collectors` in
+the wrapper's provider values (under `ok-observability-prometheus` when using
+the standard profile). Supply the complete collector list: Helm replaces the
+list rather than appending to it. Adding `secrets` also grants kube-state-metrics
+cluster-wide list/watch on Secrets.
+
 ## Known issue, still open: permission denied writing to /prometheus
 
 Found running against `ok-shared`: Prometheus panicked on startup with
